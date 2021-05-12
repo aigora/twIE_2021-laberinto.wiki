@@ -98,7 +98,7 @@ Se le indicará el jugador con su respectivo número, un puntero *tiempo_recarga
 
 Genera el movimiento de la bala en la dirección marcada por los valores *distx* y *disty* y regula su existencia. Además regula el tiempo que tardará en recargar el jugador en cuestión hasta poder disparar de nuevo.
 
-   void interseccion(variables_jugador jugador[], int numero_jugador,variables_jugador victima[], int numero_victima);
+    void interseccion(variables_jugador jugador[], int numero_jugador,variables_jugador victima[], int numero_victima);
 
 Se le indicará una víctima y un shooter con sus respectivos números.
 
