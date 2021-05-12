@@ -65,7 +65,7 @@ En la sección "Search directories" se realizarán varias modificaciones:
 
       #include <SDL2/close_code.h>
 
-5.-El proyecto está configurado y listo para empezar!
+5. El proyecto está configurado y listo para empezar!
  
 
 
