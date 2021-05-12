@@ -6,6 +6,8 @@ Se incluyen todas las funciones relativas al jugador y la estructura *variables_
 
 Contiene todas las características relativas al jugador.
 
+    typedef struct
+    {
         int numero_jugador; //Cantidad de jugadores
         int numero_vidas;`
         int ancho_vida,alto_vida; //Alto, ancho imagen vida
