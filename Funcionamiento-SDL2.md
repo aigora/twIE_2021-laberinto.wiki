@@ -1,5 +1,9 @@
 En esta página daremos unas pinceladas generales sobre el uso de SDL2 para aquellos que no hayan tenido contacto con la biblioteca previamente.
 
+Se puede obtener información más detallada en:
+
+https://wiki.libsdl.org/CategoryAPI
+
 ### Tipos de variables
 Al igual que tenemos las variables *int*, *float*, etc... en SDL2 tenemos otros tipos de variables para indicar que estamos declarando una textura o una ventana, por ejemplo.
 
@@ -184,6 +188,26 @@ Se define una variable *const Uint8* **nombre* (**puntero**)  y se apunta a *SDL
 Si la variable *estado (*const Uint8* en el ejemplo) es *SDL_Scancode_D* (esto debe ir entre corchetes), entonces se ejecuta el if. En el ejemplo sucederá algo al presionar la letra "D".
 
 >Nota: como hemos dicho antes se pueden usar eventos para generar movimiento, pero no es aconsejable.
+
+### Finalización del programa
+
+Una vez ha terminado el programa es necesario destruir todo lo que se haya creado y dejar los punteros en *NULL*.
+
+Para apuntar un puntero a *NULL* simplemente: 
+
+puntero=NULL;
+
+Donde *puntero* es el nombre del puntero.
+
+Para destruir los elementos usaremos *SDL_Destroy*. Hay diferentes casos:
+
+* Ventanas: *SDL_DestroyWindow(nombre_ventana)*
+
+* Superficies: *SDL_DestroySurface(nombre_superficie)*
+
+* Render: *SDL_DestroyRender(nombre_render)*
+
+Finalmente, para salir del programa se usará el comando *SDL_Quit()* sin incluir nada entre los paréntesis.
 
  
 
