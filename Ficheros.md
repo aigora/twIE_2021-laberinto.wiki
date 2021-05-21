@@ -126,3 +126,162 @@ Esta función no asigna el color que tenía el jugador en la partida anterior, p
     }
 
 Si se ha seleccionado la opción de cargar partida, la función accederá al número de vidas restantes de los jugadores y les asignará un color a los mismos en función del valor obtenido.
+
+###Cargar diferentes partidas
+
+Previamente hemos definido cómo cargar una partida mediante el uso de los ficheros. En este apartado se definirá cómo cargar partidas específicas.
+
+Para lograr cargar una partida con un nombre concreto, lo primero será crear un fichero con dicho nombre. Basta con introducir en la función *fichero()* un nuevo argumento , que será una cadena de caracteres:
+
+    void fichero (variables_jugador jugador[], int numero_jugador, char nombre_partida[]);
+
+Y en la definición de la función sustituir el nombre del fichero por la cadena de caracteres:
+
+    FILE *datos_partida;
+    int i;
+
+    datos_partida=fopen(nombre_partida,"w");
+
+La cadena de caracteres será pedida en el menú principal al usuario mediante *scanf* al principio del juego.
+
+De esta forma el programa creará ficheros con datos correspondientes a diferentes nombres de partidas. Para cargar una de estas partidas concretas es tan simple como introducir la cadena de caracteres *nombre_partida* como argumento en la función *cargar_partida()*:
+
+    void cargar_partida(variables_jugador jugador[], int numero_jugador, _Bool cargar, SDL_Renderer *escenario, char nombre_partida[])
+    {
+    FILE *puntero_datos;
+    int i=0;
+
+    if (cargar)
+    {
+    puntero_datos=fopen(nombre_partida,"r");
+
+Ya está cargada la partida en cuestión!!
+
+...sin embargo, todavía faltan un par de detalles. Para acceder a la partida basta con cargar la partida con el nombre desde el menú principal. Los problemas vienen con la opción *Nueva partida*. Si se creasen varias partidas con el mismo nombre, el ordenador se volvería loco para saber a cuál acceder. De alguna forma necesitamos llevar un registro de las partidas que se van jugando.
+
+De nuevo recurriremos a los ficheros. Definimos un fichero *registro_partidas* y al principio de todo el programa lo abrimos en modo añadir. Luego lo cerramos:
+
+    FILE *registro_partidas;
+
+    registro_partidas=fopen("Registro de las partidas.txt","a");
+    fclose(registro_partidas);
+
+Está operación de abrir y cerrar parece inútil, pero no lo es. Como veremos, posteriormente es necesario abrir este mismo fichero en modo read. Si el fichero no existiese, el programa dejaría de acceder y no sería posible continuar con el programa.
+
+En cierto modo la operación anterior se asegura de que el fichero existe, en caso negativo lo crea.
+
+>Nota: no tiene sentido realizar esta operación en modo write porque borraría todo lo que hubiese escrito anteriormente.
+
+A continuación, nos vamos a la opción *Nueva partida*:
+
+                            printf("Nombre de la partida: ");
+                            scanf(" %[^\n]",nombre_partida);
+                            strcat(nombre_partida,".txt");
+
+                            registro_partidas=fopen("Registro de las partidas.txt","r");
+
+                            while (feof(registro_partidas)==0)
+                            {
+                                fscanf(registro_partidas,"%[^\n]\n",comprobacion_nombre);
+
+                                if(strcmp(nombre_partida,comprobacion_nombre)==0)
+                                {
+                                        printf("Ya existe una partida con ese nombre\n");
+                                        printf("1-<Usar otro nombre>\n2-<Cargar partida>\n");
+                                        scanf("%i",&elegir[3]);
+
+                                        if (elegir[3]==1)
+                                        {
+                                            printf("Nombre de la partida: ");
+                                            scanf(" %[^\n]",nombre_partida);
+                                            strcat(nombre_partida,".txt");
+                                            fseek(registro_partidas,0,SEEK_SET);
+                                        }
+                                }
+                            }
+                            if (elegir[3]==2)
+                                multijugador(1,nombre_partida);
+
+                            else
+                            {
+                            fclose(registro_partidas);
+                            registro_partidas = fopen("Registro de las partidas.txt","a");
+                            fprintf(registro_partidas,"%s\n",nombre_partida);
+                            fclose(registro_partidas);
+
+                            printf("Nombre usuario 1: ");
+                            scanf(" %[^\n]",usuario1);
+                            printf("\nNmbre usuario 2: ");
+                            scanf(" %[^\n]",usuario2);
+
+                            printf("Iniciando partida...\n");
+                            multijugador(0,nombre_partida);
+                            }
+
+
+Se introduce el nombre de la partida con *scanf* y le concatenamos mediante *strcat* la extensión (.txt) en este caso. A continuación abrimos el fichero antes creado en modo read:
+
+                            printf("Nombre de la partida: ");
+                            scanf(" %[^\n]",nombre_partida);
+                            strcat(nombre_partida,".txt");
+
+                            registro_partidas=fopen("Registro de las partidas.txt","r");
+
+
+Iniciamos un bucle while que finalizará cuando se alcance el final del fichero:
+
+      while (feof(registro_partidas)==0)
+
+La primera operación e el bucle es leer la primera línea del fichero y asignársela a una cadena de de caracteres (*comprobación_nombre*):
+
+      fscanf(registro_partidas,"%[^\n]\n",comprobacion_nombre);
+
+Comparamos la cadena *comprobacion_nombre* con el nombre de la partida introducido:
+
+      if(strcmp(nombre_partida,comprobacion_nombre)==0)
+
+En el caso de ser iguales se ejecuta el if:
+
+
+                                        printf("Ya existe una partida con ese nombre\n");
+                                        printf("1-<Usar otro nombre>\n2-<Cargar partida>\n");
+                                        scanf("%i",&elegir[3]);
+
+                                        if (elegir[3]==1)
+                                        {
+                                            printf("Nombre de la partida: ");
+                                            scanf(" %[^\n]",nombre_partida);
+                                            strcat(nombre_partida,".txt");
+                                            fseek(registro_partidas,0,SEEK_SET);
+                                        }
+                         
+Saltan 2 *printf* que i¡nos indican que el nombre de la partida ya existe, y nos ofrece la opción de cargar la partida con dicho nombre o de usar otro nombre. 
+
+En el caso de que elijamos la opción de usar otro nombre, nos pedirá que le introduzcamos el nuevo nombre y nos sitúa al principio del fichero para iniciar la comprobación. De nuevo, la función recorrerá el fichero comparando línea a línea lo que haya en el fichero con el nuevo nombre.
+
+En el caso de que elijamos cargar partida, se terminaría de ejecutar el bucle (no hay peligro de que encuentre 2 veces el mismo nombre, aunque se podría usar un *fseek* para llegar al final) y cargaría la partida como hemos visto antes:
+
+    if (elegir[3]==2)
+        multijugador(1,nombre_partida);
+
+En este caso no se grabará ningún nombre en el fichero *Registro de las partidas.txt* porque ya estaba grabado de antes. 
+
+Si se hubiera creado una partida nueva se ejecutaría el else:
+
+                           else
+                            {
+                            fclose(registro_partidas);
+                            registro_partidas = fopen("Registro de las partidas.txt","a");
+                            fprintf(registro_partidas,"%s\n",nombre_partida);
+                            fclose(registro_partidas);
+
+                            printf("Nombre usuario 1: ");
+                            scanf(" %[^\n]",usuario1);
+                            printf("\nNmbre usuario 2: ");
+                            scanf(" %[^\n]",usuario2);
+
+                            printf("Iniciando partida...\n");
+                            multijugador(0,nombre_partida);
+                            }
+
+Cierra el modo read del fichero y lo vuelve a abrir, esta vez en modo add. Graba el nombre de la nueva partida y un salto de línea. Luego nos pide nombres de usuario e inicia la partida.
